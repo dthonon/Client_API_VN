@@ -59,26 +59,26 @@ packages = [
 
 [tool.poetry.group.dev.dependencies]
 deptry = ">=0.25"
-mypy = ">=2.4.1"
-ruff = ">=0.17.7"
+mypy = ">=2.5.0"
+ruff = ">=0.17.8"
 pytest = ">=9.2.0"
 pytest-cov = ">=7"
 pytest-order = ">=1.5"
 requests-mock = ">=1.12"
 pre-commit = ">=4.7.0"
-tox = ">=4.69.0"
+tox = ">=4.71.1"
 types-requests = ">=2.33.0.20261030"
 types-requests-oauthlib = ">=2.0.0.20261006"
 types-setuptools = ">=84.2.0.20261204"
-types-psutil = ">=7.2.2.20261206"
-types-tabulate = ">=0.10.0.20261206"
+types-psutil = ">=7.2.2.20261217"
+types-tabulate = ">=0.10.0.20261217"
 types-beautifulsoup4 = ">=4.12"
-types-pytz = ">=2026.6.0.20261206"
+types-pytz = ">=2026.6.0.20261217"
 types-psycopg2 = ">=2.9.21.20261206"
 
 [tool.poetry.group.docs.dependencies]
 mkdocs = ">=1.6"
-mkdocs-material = ">=9.8.2"
+mkdocs-material = ">=9.8.3"
 mkdocstrings = { extras = ["python"], version = ">=1.0.8" }
 Pygments = ">=2.21.0"
 
