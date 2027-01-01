@@ -3,7 +3,7 @@ Test transfer_vn main.
 """
 
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 from dynaconf import Dynaconf
@@ -37,6 +37,61 @@ def test_init():
         transfer_vn.run()
     assert Path(file_toml).is_file()
     Path(file_toml).unlink()
+
+
+# Configuration of the observations job, without the parameters that have a default value
+MINIMAL_TOML = """
+[controler.observations]
+enabled = true
+
+[site]
+name = "tff"
+site_url = "https://www.faune-xxx.org/"
+user_email = "nom.prenom@example.net"
+user_pw = "user_pw"
+client_key = "client_key_0123456789"
+client_secret = "client_secret"
+
+[file]
+file_store = "test_files"
+
+[database]
+enabled = false
+db_host = "localhost"
+db_port = 5432
+db_name = "faune_xxx"
+db_schema_import = "import"
+db_schema_vn = "src_vn"
+db_group = "lpo_xxx"
+db_user = "xferxx"
+db_pw = "db_password"
+db_out_proj = 2154
+"""
+
+
+@pytest.mark.order(index=515)
+@pytest.mark.parametrize(
+    ("filter_toml", "unit_ids"),
+    [("", []), ('[filter]\nterritorial_unit_ids = ["38"]\n', ["38"])],
+)
+def test_optional_parameters(tmp_path, filter_toml, unit_ids):
+    """Check that optional parameters can be absent from the TOML file."""
+    file_toml = tmp_path / "evn_minimal.toml"
+    file_toml.write_text(MINIMAL_TOML + filter_toml)
+    with patch("export_vn.transfer_vn.full_download") as full_download:
+        transfer_vn.main(["--full", str(file_toml)])
+    cfg = full_download.call_args.args[0].as_dict()
+
+    observations = Mock()
+    with patch.dict(transfer_vn.CTRL_DEFS, observations=observations):
+        transfer_vn.full_download_1("observations", cfg)
+        transfer_vn.increment_download_1("observations", cfg)
+    assert observations.call_count == 2
+    for call in observations.call_args_list:
+        assert call.kwargs["max_list_length"] == 100
+        assert call.kwargs["pid_ki"] == 0.003
+        assert call.kwargs["pid_setpoint"] == 10000
+    observations().store.assert_called_once_with(taxo_groups_ex=[], territorial_unit_ids=unit_ids)
 
 
 @pytest.mark.order(index=520)

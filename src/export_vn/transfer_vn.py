@@ -874,9 +874,10 @@ def main(args) -> None:
     )
 
     # Validation de tous les paramètres
+    # Defaults are stored under the name given here, which must be in lower case as in the TOML file.
 
     settings.validators.register(
-        Validator("SITE.ENABLED", default=True, cast=bool),
+        Validator("SITE.enabled", default=True, cast=bool),
         Validator("SITE.NAME", len_min=1, cast=str),
         Validator("SITE.SITE_URL", len_min=10, startswith="https://", cast=str),
         Validator("SITE.USER_EMAIL", len_min=5, cont="@", cast=str),
@@ -884,14 +885,20 @@ def main(args) -> None:
         Validator("SITE.CLIENT_KEY", len_min=20, cast=str),
         Validator("SITE.CLIENT_SECRET", len_min=5, cast=str),
     )
+    settings.validators.register(
+        Validator("FILTER.json_format", default="short", cast=str),
+        Validator("FILTER.taxo_download", default={}),
+        # Must be last: setting a default makes Dynaconf parse the section again, and "38" becomes 38.
+        Validator("FILTER.territorial_unit_ids", default=[], cast=lambda ids: [str(i) for i in ids]),
+    )
     # settings.validators.register(
     #     Validator("FILTER.START_DATE", cast=datetime),
     #     Validator("FILTER.END_DATE", cast=datetime),
     # )
     settings.validators.register(
-        Validator("FILE.ENABLED", default=True, cast=bool),
+        Validator("FILE.enabled", default=True, cast=bool),
         Validator("FILE.FILE_STORE", len_min=1, cast=str),
-        Validator("DATABASE.ENABLED", default=True, cast=bool),
+        Validator("DATABASE.enabled", default=True, cast=bool),
         Validator("DATABASE.DB_HOST", len_min=1, cast=str),
         Validator("DATABASE.DB_PORT", len_min=1, cast=str),
         Validator("DATABASE.DB_NAME", len_min=1, cast=str),
@@ -901,22 +908,22 @@ def main(args) -> None:
         Validator("DATABASE.DB_SCHEMA_VN", len_min=1, cast=str),
         Validator("DATABASE.DB_GROUP", len_min=1, cast=str),
         Validator("DATABASE.DB_OUT_PROJ", len_min=1, cast=str),
-        Validator("TUNING.MAX_LIST_LENGTH", gte=1, default=100, cast=int),
-        Validator("TUNING.MAX_CHUNKS", gte=1, default=1000, cast=int),
-        Validator("TUNING.MAX_RETRY", gte=1, default=5, cast=int),
-        Validator("TUNING.MAX_REQUESTS", gte=0, default=0, cast=int),
-        Validator("TUNING.RETRY_DELAY", gte=1, default=5, cast=int),
-        Validator("TUNING.UNAVAILABLE_DELAY", gte=1, default=600, cast=int),
-        Validator("TUNING.LRU_MAXSIZE", gte=1, default=32, cast=int),
-        Validator("TUNING.PID_KP", gte=0, default=0.0, cast=float),
-        Validator("TUNING.PID_KI", gte=0, default=0.003, cast=float),
-        Validator("TUNING.PID_KD", gte=0, default=0.0, cast=float),
-        Validator("TUNING.SETPOINT", gte=0, default=10000, cast=int),
-        Validator("TUNING.PID_LIMIT_MIN", gte=0, default=5, cast=int),
-        Validator("TUNING.PID_LIMIT_MAX", gte=0, default=2000, cast=int),
-        Validator("TUNING.PID_DELTA_DAYS", gte=0, default=10, cast=int),
-        Validator("TUNING.SCHED_EXECUTORS", gte=1, default=1, cast=int),
-        Validator("TUNING.SCHED_SQLLITE_FILE", default="jobstore.sqllite", cast=str),
+        Validator("TUNING.max_list_length", gte=1, default=100, cast=int),
+        Validator("TUNING.max_chunks", gte=1, default=1000, cast=int),
+        Validator("TUNING.max_retry", gte=1, default=5, cast=int),
+        Validator("TUNING.max_requests", gte=0, default=0, cast=int),
+        Validator("TUNING.retry_delay", gte=1, default=5, cast=int),
+        Validator("TUNING.unavailable_delay", gte=1, default=600, cast=int),
+        Validator("TUNING.lru_maxsize", gte=1, default=32, cast=int),
+        Validator("TUNING.pid_kp", gte=0, default=0.0, cast=float),
+        Validator("TUNING.pid_ki", gte=0, default=0.003, cast=float),
+        Validator("TUNING.pid_kd", gte=0, default=0.0, cast=float),
+        Validator("TUNING.pid_setpoint", gte=0, default=10000, cast=int),
+        Validator("TUNING.pid_limit_min", gte=0, default=5, cast=int),
+        Validator("TUNING.pid_limit_max", gte=0, default=2000, cast=int),
+        Validator("TUNING.pid_delta_days", gte=0, default=10, cast=int),
+        Validator("TUNING.sched_executors", gte=1, default=1, cast=int),
+        Validator("TUNING.sched_sqllite_file", default="jobstore.sqllite", cast=str),
     )
     try:
         settings.validators.validate_all()
